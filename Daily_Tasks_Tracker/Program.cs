@@ -16,6 +16,11 @@ namespace DailyTaskTracker
             Console.Write("\nWhat's your name? ");
             string userName = Console.ReadLine() ?? "User";
 
+            if (string.IsNullOrWhiteSpace(userName))
+            {
+                userName = "User";
+            }
+
             Console.WriteLine($"\nHey {userName}! Let's get some tasks done.");
 
             bool running = true;
@@ -27,7 +32,9 @@ namespace DailyTaskTracker
                 Console.WriteLine("2. View All Tasks");
                 Console.WriteLine("3. Update a Task");
                 Console.WriteLine("4. Delete a Task");
-                Console.WriteLine("5. Exit");
+                Console.WriteLine("5. Search Task by ID");
+                Console.WriteLine("6. Search Task by Title");
+                Console.WriteLine("7. Exit");
                 Console.WriteLine("===============================");
 
                 Console.Write("\nChoose an option: ");
@@ -52,12 +59,20 @@ namespace DailyTaskTracker
                         break;
 
                     case "5":
+                        SearchTaskById();
+                        break;
+
+                    case "6":
+                        SearchTaskByTitle();
+                        break;
+
+                    case "7":
                         Console.WriteLine("\nSee you next time!");
                         running = false;
                         break;
 
                     default:
-                        Console.WriteLine("\nOops! Please choose between 1 and 5.");
+                        Console.WriteLine("\nOops! Please choose between 1 and 7.");
                         break;
                 }
             }
@@ -94,7 +109,7 @@ namespace DailyTaskTracker
             Console.WriteLine("\nNice! Your task has been added.");
         }
 
-        // Show all tasks
+        // View all saved tasks
         static void ViewTasks()
         {
             Console.WriteLine("\n--- Your Tasks ---");
@@ -208,6 +223,69 @@ namespace DailyTaskTracker
             tasks.Remove(task);
 
             Console.WriteLine("\nTask deleted successfully!");
+        }
+
+        // Search for a task using its ID
+        static void SearchTaskById()
+        {
+            Console.WriteLine("\n--- Search Task by ID ---");
+
+            Console.Write("Enter task ID: ");
+
+            if (!int.TryParse(Console.ReadLine(), out int id))
+            {
+                Console.WriteLine("Please enter a valid number.");
+                return;
+            }
+
+            TaskItem? task = tasks.Find(t => t.Id == id);
+
+            if (task == null)
+            {
+                Console.WriteLine("Sorry, couldn't find that task.");
+                return;
+            }
+
+            Console.WriteLine("\nTask found!");
+            Console.WriteLine($"ID: {task.Id}");
+            Console.WriteLine($"Title: {task.Title}");
+            Console.WriteLine($"Description: {task.Description}");
+            Console.WriteLine($"Status: {task.Status}");
+        }
+
+        // Search tasks using their title
+        static void SearchTaskByTitle()
+        {
+            Console.WriteLine("\n--- Search Task by Title ---");
+
+            Console.Write("Enter task title: ");
+            string title = Console.ReadLine() ?? "";
+
+            if (string.IsNullOrWhiteSpace(title))
+            {
+                Console.WriteLine("Please enter something to search.");
+                return;
+            }
+
+            var foundTasks = tasks.FindAll(t =>
+                t.Title.Contains(title, StringComparison.OrdinalIgnoreCase));
+
+            if (foundTasks.Count == 0)
+            {
+                Console.WriteLine("No matching tasks found.");
+                return;
+            }
+
+            Console.WriteLine($"\nFound {foundTasks.Count} task(s):");
+
+            foreach (TaskItem task in foundTasks)
+            {
+                Console.WriteLine("-------------------------");
+                Console.WriteLine($"ID: {task.Id}");
+                Console.WriteLine($"Title: {task.Title}");
+                Console.WriteLine($"Description: {task.Description}");
+                Console.WriteLine($"Status: {task.Status}");
+            }
         }
     }
 }
