@@ -1,4 +1,5 @@
 ﻿using DailyTaskTracker.Models;
+using System.Globalization;
 
 namespace DailyTaskTracker
 {
@@ -32,7 +33,9 @@ namespace DailyTaskTracker
                 Console.WriteLine("4. Delete a Task");
                 Console.WriteLine("5. Search Task by ID");
                 Console.WriteLine("6. Search Task by Title");
-                Console.WriteLine("7. Exit");
+                Console.WriteLine("7. Sort Tasks by Priority");
+                Console.WriteLine("8. Sort Tasks by Deadline");
+                Console.WriteLine("9. Exit");
                 Console.WriteLine("===============================");
 
                 Console.Write("\nChoose an option: ");
@@ -43,27 +46,42 @@ namespace DailyTaskTracker
                     case "1":
                         AddTask();
                         break;
+
                     case "2":
                         ViewTasks();
                         break;
+
                     case "3":
                         UpdateTask();
                         break;
+
                     case "4":
                         DeleteTask();
                         break;
+
                     case "5":
                         SearchTaskById();
                         break;
+
                     case "6":
                         SearchTaskByTitle();
                         break;
+
                     case "7":
+                        SortByPriority();
+                        break;
+
+                    case "8":
+                        SortByDeadline();
+                        break;
+
+                    case "9":
                         Console.WriteLine("\nSee you next time!");
                         running = false;
                         break;
+
                     default:
-                        Console.WriteLine("\nOops! Please choose between 1 and 7.");
+                        Console.WriteLine("\nOops! Please choose between 1 and 9.");
                         break;
                 }
             }
@@ -86,7 +104,6 @@ namespace DailyTaskTracker
             Console.Write("Description: ");
             string description = Console.ReadLine() ?? "";
 
-            // Select priority
             Console.WriteLine("\nChoose priority:");
             Console.WriteLine("1. Low");
             Console.WriteLine("2. Medium");
@@ -101,27 +118,29 @@ namespace DailyTaskTracker
                 case "1":
                     priority = "Low";
                     break;
+
                 case "2":
                     priority = "Medium";
                     break;
+
                 case "3":
                     priority = "High";
                     break;
+
                 default:
                     Console.WriteLine("Invalid choice. Setting priority to Medium.");
                     priority = "Medium";
                     break;
             }
 
-            // Enter deadline
             Console.Write("\nEnter deadline (yyyy-MM-dd): ");
             string deadlineInput = Console.ReadLine() ?? "";
 
             if (!DateTime.TryParseExact(
                 deadlineInput,
                 "yyyy-MM-dd",
-                System.Globalization.CultureInfo.InvariantCulture,
-                System.Globalization.DateTimeStyles.None,
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.None,
                 out DateTime deadline))
             {
                 Console.WriteLine("Invalid date format. Task not added.");
@@ -267,8 +286,8 @@ namespace DailyTaskTracker
                     if (DateTime.TryParseExact(
                         newDate,
                         "yyyy-MM-dd",
-                        System.Globalization.CultureInfo.InvariantCulture,
-                        System.Globalization.DateTimeStyles.None,
+                        CultureInfo.InvariantCulture,
+                        DateTimeStyles.None,
                         out DateTime updatedDeadline))
                     {
                         task.Deadline = updatedDeadline;
@@ -360,6 +379,70 @@ namespace DailyTaskTracker
             Console.WriteLine($"\nFound {foundTasks.Count} task(s):");
 
             foreach (TaskItem task in foundTasks)
+            {
+                DisplayTask(task);
+            }
+        }
+
+        // Sort tasks by priority: High, Medium, Low
+        static void SortByPriority()
+        {
+            Console.WriteLine("\n--- Tasks Sorted by Priority ---");
+
+            if (tasks.Count == 0)
+            {
+                Console.WriteLine("No tasks to sort yet!");
+                return;
+            }
+
+            List<TaskItem> sortedTasks = new List<TaskItem>(tasks);
+
+            sortedTasks.Sort((a, b) =>
+                GetPriorityValue(b.Priority).CompareTo(
+                    GetPriorityValue(a.Priority)));
+
+            foreach (TaskItem task in sortedTasks)
+            {
+                DisplayTask(task);
+            }
+        }
+
+        // Give each priority a number for sorting
+        static int GetPriorityValue(string priority)
+        {
+            switch (priority)
+            {
+                case "High":
+                    return 3;
+
+                case "Medium":
+                    return 2;
+
+                case "Low":
+                    return 1;
+
+                default:
+                    return 0;
+            }
+        }
+
+        // Sort tasks by deadline: earliest first
+        static void SortByDeadline()
+        {
+            Console.WriteLine("\n--- Tasks Sorted by Deadline ---");
+
+            if (tasks.Count == 0)
+            {
+                Console.WriteLine("No tasks to sort yet!");
+                return;
+            }
+
+            List<TaskItem> sortedTasks = new List<TaskItem>(tasks);
+
+            sortedTasks.Sort((a, b) =>
+                a.Deadline.CompareTo(b.Deadline));
+
+            foreach (TaskItem task in sortedTasks)
             {
                 DisplayTask(task);
             }
